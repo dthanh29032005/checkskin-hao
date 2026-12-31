@@ -111,8 +111,10 @@ for (const t of ['link', 'paste']) {
   tab.onkeydown = (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { $(`t-${other}`).click(); $(`t-${other}`).focus(); } };
 }
 $('login').href = LOGIN;
+$('login').addEventListener('click', () => { $('opened').hidden = false; });
 const api = store.get('api');
 $('api-url').value = api.url || (isLocal ? '' : API_URL); $('api-key').value = api.key || '';
+$('api').open = !isLocal && !$('api-key').value; // chưa có khoá thì mở sẵn để thấy ô cần nhập
 for (const k of ['api-url', 'api-key']) $(k).onchange = () => store.set('api', { url: $('api-url').value.trim(), key: $('api-key').value });
 
 // ---------- Ô nhập ----------

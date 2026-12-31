@@ -9,7 +9,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;700&family=Electrolize&family=Fira+Sans:wght@900&family=Noto+Sans&display=swap">
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -44,6 +44,7 @@
           <li>Trang báo lỗi localhost hiện ra là đúng. Copy cả đường link trên thanh địa chỉ.</li>
           <li>Dán vào đây rồi bấm Đọc acc.</li>
         </ol>
+        <p class="opened" id="opened" role="status" hidden>Đã mở Riot ở một tab mới, hãy chuyển sang tab đó. Nếu tab trống hoặc báo lỗi localhost nghĩa là đã đăng nhập xong: copy cả đường link trên thanh địa chỉ của tab đó rồi dán vào ô dưới.</p>
         <label>Link sau khi đăng nhập<input id="link" type="password" autocomplete="off" spellcheck="false" placeholder="http://localhost/redirect#access_token=…"></label>
         <div class="row">
           <label>Khu vực<select id="region"><option value="ap">AP (Việt Nam)</option><option value="kr">KR</option><option value="na">NA</option><option value="eu">EU</option></select></label>
@@ -115,6 +116,6 @@
   <input id="pick-q" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên">
   <div class="pick-grid" id="pick-grid"></div>
 </dialog>
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,3 @@
+# Hàm tự kiểm khoá của shop (X-Shop-Key) nên không dùng JWT của Supabase
+[functions.checkskin]
+verify_jwt = false

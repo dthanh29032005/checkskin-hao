@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Check skin · Việt Hào Valorant</title>
+<meta name="description" content="Đọc kho skin Valorant và tự ghép vào khung đăng bán của shop.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;700&family=Electrolize&family=Fira+Sans:wght@900&family=Noto+Sans&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <img src="img/logo.png" alt="" width="34" height="35">
+  <h1>Check skin</h1>
+  <p id="status" role="status" aria-live="polite">Đang tải danh sách skin…</p>
+</header>
+
+<main>
+  <section class="stage" aria-label="Ảnh đăng bán">
+    <div class="canvas-wrap"><canvas id="cv" width="1872" height="1061" role="img" aria-label="Ảnh kho skin đã ghép khung"></canvas></div>
+    <div class="actions">
+      <button class="primary" id="save">Tải ảnh PNG</button>
+      <button id="copy">Copy ảnh</button>
+      <label class="inline">Cỡ <select id="scale"><option value="1">1872 × 1061</option><option value="2">3744 × 2122</option></select></label>
+      <button id="next" class="right">Acc tiếp theo</button>
+    </div>
+    <p class="hint">Bấm vào ô súng, thẻ người chơi hoặc cảm xúc để đổi. Kéo dải skin để dời chỗ. <button class="link" id="relayout">Xếp lại tự động</button></p>
+    <div class="missing" id="missing" hidden></div>
+  </section>
+
+  <aside class="panel">
+    <section>
+      <h2>Đọc kho skin</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-link" aria-controls="p-link" aria-selected="true">Link Riot</button>
+        <button role="tab" id="t-paste" aria-controls="p-paste" aria-selected="false" tabindex="-1">Dán JSON / tên</button>
+      </div>
+      <div id="p-link" role="tabpanel" aria-labelledby="t-link">
+        <ol>
+          <li><a id="login" target="_blank" rel="noopener noreferrer">Đăng nhập acc của shop trên Riot</a> (<a href="https://auth.riotgames.com/logout" target="_blank" rel="noopener noreferrer">đăng xuất acc cũ</a> trước).</li>
+          <li>Trang báo lỗi localhost hiện ra là đúng. Copy cả đường link trên thanh địa chỉ.</li>
+          <li>Dán vào đây rồi bấm Đọc acc.</li>
+        </ol>
+        <label>Link sau khi đăng nhập<input id="link" type="password" autocomplete="off" spellcheck="false" placeholder="http://localhost/redirect#access_token=…"></label>
+        <div class="row">
+          <label>Khu vực<select id="region"><option value="ap">AP (Việt Nam)</option><option value="kr">KR</option><option value="na">NA</option><option value="eu">EU</option></select></label>
+          <button class="primary" id="read">Đọc acc</button>
+        </div>
+        <details id="api"><summary>Máy chủ đọc acc</summary>
+          <label>Địa chỉ<input id="api-url" type="url" placeholder="https://….supabase.co/functions/v1/checkskin"></label>
+          <label>Khoá của shop<input id="api-key" type="password" autocomplete="off"></label>
+          <p class="note">Riot không cho trang web tĩnh đọc trực tiếp nên cần máy chủ này. Cách bật nằm trong README của dự án.</p>
+        </details>
+      </div>
+      <div id="p-paste" role="tabpanel" aria-labelledby="t-paste" hidden>
+        <label>JSON từ Explorant, JSON của web shop, hoặc tên skin mỗi dòng một cái
+          <textarea id="paste" rows="6" spellcheck="false" placeholder="Prime Vandal&#10;Reaver Operator&#10;Champions 2023 Kunai"></textarea></label>
+        <button class="primary" id="import">Đưa vào khung</button>
+      </div>
+      <p class="error" id="err" role="alert" hidden></p>
+    </section>
+
+    <section>
+      <h2>Thông tin acc</h2>
+      <div class="grid">
+        <label>Mã code<input id="code" inputmode="numeric" placeholder="2982"></label>
+        <label>Giá bán<input id="price" inputmode="numeric" placeholder="1.000.000"></label>
+        <label>Giảm (%)<input id="sale" type="number" min="0" max="90"></label>
+        <label>Rank<select id="rank"></select></label>
+        <label>Level<input id="level" type="number" min="0"></label>
+        <label>VP<input id="vp" type="number" min="0"></label>
+        <label>RP<input id="rp" type="number" min="0"></label>
+        <label class="wide">Tình trạng mail<select id="mailsel"></select></label>
+      </div>
+      <label id="mailbox" hidden>Chữ hiện trên ảnh (tối đa 2 dòng)<textarea id="mail" rows="2"></textarea></label>
+      <p class="note" id="oldprice"></p>
+    </section>
+
+    <section>
+      <h2>Cách ghép</h2>
+      <label class="check"><input type="checkbox" id="o-fill"> Thay ô súng mặc định bằng skin dư cùng cột</label>
+      <label class="check"><input type="checkbox" id="o-strips"> Hiện dải skin dư</label>
+      <label class="check"><input type="checkbox" id="o-shown"> Dải gồm cả skin đang hiện (dấu ✓)</label>
+      <label class="check"><input type="checkbox" id="o-bp"> Đưa skin battlepass vào dải</label>
+    </section>
+
+    <section>
+      <h2>Kho skin <span id="count"></span></h2>
+      <button id="add">Thêm skin</button>
+      <div id="owned"></div>
+    </section>
+
+    <section>
+      <details><summary><h2>Thông tin shop trên khung</h2></summary>
+        <label>Tên shop (2 dòng)<textarea id="s-brand" rows="2"></textarea></label>
+        <label>Lời mời (3 dòng)<textarea id="s-promo" rows="3"></textarea></label>
+        <label>Link trong mã QR<input id="s-qr" type="url"></label>
+        <div class="grid">
+          <label>Zalo<input id="s-zalo"></label><label>Facebook<input id="s-fb"></label>
+          <label>Ngân hàng<input id="s-bank"></label><label>Số tài khoản<input id="s-bankNo"></label>
+          <label>Checkscam<input id="s-scam"></label><label>Logo<input id="s-logo" type="file" accept="image/*"></label>
+        </div>
+        <button id="s-reset">Về mặc định</button>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<dialog id="pick" aria-labelledby="pick-title">
+  <form method="dialog" class="pick-head"><h2 id="pick-title"></h2><button aria-label="Đóng">Đóng</button></form>
+  <div class="pick-tools" id="pick-tools"></div>
+  <input id="pick-q" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên">
+  <div class="pick-grid" id="pick-grid"></div>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

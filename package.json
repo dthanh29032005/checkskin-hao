@@ -1,0 +1,1 @@
+{ "name": "checkskin-hao", "private": true, "type": "module", "scripts": { "start": "node server/local.mjs" }, "engines": { "node": ">=20" } }

@@ -10,6 +10,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const pic = (src) => el('img', { crossOrigin: 'anonymous', alt: '', loading: 'lazy', src });
 
 const LOGIN = 'https://auth.riotgames.com/authorize?redirect_uri=http%3A%2F%2Flocalhost%2Fredirect&client_id=riot-client&response_type=token%20id_token&nonce=1&scope=openid%20link%20ban%20lol_region%20account';
+const API_URL = 'https://pobcexjxxieqhljqbhpc.supabase.co/functions/v1/checkskin';
 const SHOP = { brand: 'VIỆT HÀO\nVALORANT', promo: 'THAM GIA BOX ZALO\nĐỂ NHẬN THÊM ƯU ĐÃI\nSĂN ACC GIÁ RẺ', qr: 'https://zaloapp.com/qr/g/vbichxbptalumqczniyr?src=qr', zalo: '0379 748 152', fb: 'ShopAccVietHao', bank: 'MB BANK', bankNo: '323 1611 2003', scam: 'viet-hao/', logo: '' };
 const MAILS = ['DEAD MAIL\nBẢO HÀNH', 'DROP MAIL\nTHƯ BACK', 'DROP MAIL\nTHƯ WELCOME'];
 const emptyAcc = () => ({ code: '', price: 0, rank: '', level: null, vp: null, rp: null, owned: [], equipped: {}, card: null, sprays: [null, null, null, null], slots: {}, stripPos: {}, hideStrip: {}, missing: [] });
@@ -88,6 +89,7 @@ $('read').onclick = async () => {
   const url = $('api-url').value.trim() || (isLocal ? '/api' : '');
   if (!/access_token=/.test(link)) return fail('Link chưa đúng. Cần copy cả đường link có chữ access_token trên thanh địa chỉ.');
   if (!url) { $('api').open = true; return fail('Trang này chưa nối máy chủ đọc acc nên chưa đọc được link Riot. Điền địa chỉ ở mục Máy chủ đọc acc phía trên, hoặc chạy npm start trên máy shop rồi mở http://127.0.0.1:4700.'); }
+  if (url !== '/api' && !$('api-key').value) { $('api').open = true; $('api-key').focus(); return fail('Nhập Khoá của shop ở mục Máy chủ đọc acc rồi bấm lại. Mỗi máy chỉ cần nhập một lần.'); }
   if (!/^(https:\/\/|\/api$|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(url)) return fail('Địa chỉ máy chủ phải bắt đầu bằng https://');
   $('read').disabled = true; $('read').textContent = 'Đang đọc…'; fail('');
   try {
@@ -110,7 +112,7 @@ for (const t of ['link', 'paste']) {
 }
 $('login').href = LOGIN;
 const api = store.get('api');
-$('api-url').value = api.url || ''; $('api-key').value = api.key || '';
+$('api-url').value = api.url || (isLocal ? '' : API_URL); $('api-key').value = api.key || '';
 for (const k of ['api-url', 'api-key']) $(k).onchange = () => store.set('api', { url: $('api-url').value.trim(), key: $('api-key').value });
 
 // ---------- Ô nhập ----------

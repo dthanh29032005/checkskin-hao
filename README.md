@@ -26,6 +26,7 @@ npx supabase functions deploy checkskin --use-api --project-ref <ref>
 ```
 `CHECKSKIN_ORIGINS` không có `/` cuối và không kèm tên repo. Sau đó mở trang › *Máy chủ đọc acc*, điền
 `https://<ref>.supabase.co/functions/v1/checkskin` và khoá vừa đặt. Khoá lưu trong trình duyệt, đừng đưa vào mã nguồn.
+Địa chỉ mặc định là `API_URL` trong `docs/js/app.js`. Khoá đang dùng nằm ở `.env.checkskin` trên máy cài (không đưa lên git).
 Hai secret này có tên riêng nên cài chung project với shopaccvalorant cũng không ảnh hưởng web shop.
 
 ## Cách ghép tự động

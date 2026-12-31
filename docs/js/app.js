@@ -83,17 +83,18 @@ function applyAccount(a) {
   fail(''); render();
 }
 const isLocal = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.port === '4700'; // chạy bằng npm start
+for (const k of ['link', 'api-key']) $(k).onkeydown = (e) => { if (e.key === 'Enter') $('read').click(); };
 $('read').onclick = async () => {
   if (!D) return fail('Đợi tải xong danh sách skin rồi thử lại.');
   const link = $('link').value.trim();
   const url = $('api-url').value.trim() || (isLocal ? '/api' : '');
   if (!/access_token=/.test(link)) return fail('Link chưa đúng. Cần copy cả đường link có chữ access_token trên thanh địa chỉ.');
   if (!url) { $('api').open = true; return fail('Trang này chưa nối máy chủ đọc acc nên chưa đọc được link Riot. Điền địa chỉ ở mục Máy chủ đọc acc phía trên, hoặc chạy npm start trên máy shop rồi mở http://127.0.0.1:4700.'); }
-  if (url !== '/api' && !$('api-key').value) { $('api').open = true; $('api-key').focus(); return fail('Nhập Khoá của shop ở mục Máy chủ đọc acc rồi bấm lại. Mỗi máy chỉ cần nhập một lần.'); }
+  if (url !== '/api' && !$('api-key').value.trim()) { $('api-key').focus(); return fail('Nhập mật khẩu shop rồi bấm Đọc acc.'); }
   if (!/^(https:\/\/|\/api$|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(url)) return fail('Địa chỉ máy chủ phải bắt đầu bằng https://');
   $('read').disabled = true; $('read').textContent = 'Đang đọc…'; fail('');
   try {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shop-Key': $('api-key').value }, body: JSON.stringify({ link, region: $('region').value }) })
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shop-Key': encodeURIComponent($('api-key').value.trim()) }, body: JSON.stringify({ link, region: $('region').value }) })
       .catch(() => { throw new Error('Không kết nối được máy chủ đọc acc. Kiểm tra địa chỉ và danh sách tên miền được phép.'); });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `Máy chủ báo lỗi ${r.status}`);
@@ -116,7 +117,7 @@ $('logout').onclick = () => opened('Đang đăng xuất ở tab Riot. Trang đó
 $('login').onclick = () => opened('Trang đăng nhập đã mở ở tab Riot. Đăng nhập xong, tab đó sẽ trống hoặc báo lỗi localhost, như vậy là đúng: copy cả đường link trên thanh địa chỉ của tab đó rồi dán vào ô dưới.');
 const api = store.get('api');
 $('api-url').value = api.url || (isLocal ? '' : API_URL); $('api-key').value = api.key || '';
-$('api').open = !isLocal && !$('api-key').value; // chưa có khoá thì mở sẵn để thấy ô cần nhập
+$('pass-row').hidden = isLocal; // chạy trên máy shop thì không cần mật khẩu
 for (const k of ['api-url', 'api-key']) $(k).onchange = () => store.set('api', { url: $('api-url').value.trim(), key: $('api-key').value });
 
 // ---------- Ô nhập ----------

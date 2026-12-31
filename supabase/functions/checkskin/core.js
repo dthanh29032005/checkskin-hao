@@ -88,6 +88,12 @@ async function sameKey(a, b) {
   return x.reduce((d, v, i) => d | (v ^ y[i]), 0) === 0;
 }
 
+// Chặn dò mật khẩu: mỗi IP sai tối đa 8 lần, cả máy chủ sai tối đa 60 lần trong 15 phút (đếm trong bộ nhớ từng instance)
+const WINDOW = 15 * 60_000, MAX_IP = 8, MAX_ALL = 60;
+let wrong = [];
+const recent = () => (wrong = wrong.filter((w) => Date.now() - w.t < WINDOW));
+const blocked = (ip) => { const l = recent(); return l.length >= MAX_ALL || l.filter((w) => w.ip === ip).length >= MAX_IP; };
+
 /** env: { SHOP_KEY, ALLOWED_ORIGINS } — bắt buộc cả hai khi chạy trên mạng */
 export async function handle(req, env) {
   const origin = req.headers.get('origin') || '';
@@ -100,7 +106,12 @@ export async function handle(req, env) {
   if (req.method === 'OPTIONS') return send(204);
   if (req.method !== 'POST') return send(405, { error: 'Sai phương thức.' });
   if (!env.SHOP_KEY) return send(503, { error: 'Máy chủ chưa đặt CHECKSKIN_KEY.' });
-  if (!(await sameKey(req.headers.get('x-shop-key') || '', env.SHOP_KEY))) return send(401, { error: 'Sai khoá của shop.' });
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '?';
+  if (blocked(ip)) return send(429, { error: 'Nhập sai mật khẩu quá nhiều lần. Đợi 15 phút rồi thử lại.' });
+  if (!(await sameKey(req.headers.get('x-shop-key') || '', env.SHOP_KEY))) {
+    wrong.push({ ip, t: Date.now() });
+    return send(401, { error: 'Sai mật khẩu shop.' });
+  }
   try {
     const raw = await req.text();
     if (raw.length > 20000) throw new UserError('Dữ liệu quá lớn.', 413);

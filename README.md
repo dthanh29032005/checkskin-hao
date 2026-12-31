@@ -21,12 +21,12 @@ Mở http://127.0.0.1:4700. Cần Node 20 trở lên.
 **B. Supabase** (để dùng trên GitHub Pages)
 ```bash
 npx supabase login
-npx supabase secrets set CHECKSKIN_KEY="<khoá dài tự đặt>" CHECKSKIN_ORIGINS="https://<tên>.github.io" --project-ref <ref>
+npx supabase secrets set CHECKSKIN_KEY="<mật khẩu shop>" CHECKSKIN_ORIGINS="https://<tên>.github.io" --project-ref <ref>
 npx supabase functions deploy checkskin --use-api --project-ref <ref>
 ```
 `CHECKSKIN_ORIGINS` không có `/` cuối và không kèm tên repo. Sau đó mở trang › *Máy chủ đọc acc*, điền
-`https://<ref>.supabase.co/functions/v1/checkskin` và khoá vừa đặt. Khoá lưu trong trình duyệt, đừng đưa vào mã nguồn.
-Địa chỉ mặc định là `API_URL` trong `docs/js/app.js`. Khoá đang dùng nằm ở `.env.checkskin` trên máy cài (không đưa lên git).
+`https://<ref>.supabase.co/functions/v1/checkskin` và mật khẩu vừa đặt. Mật khẩu lưu trong trình duyệt, đừng đưa vào mã nguồn.
+Địa chỉ mặc định là `API_URL` trong `docs/js/app.js`. Mật khẩu đang dùng nằm ở `.env.checkskin` trên máy cài (không đưa lên git).
 Hai secret này có tên riêng nên cài chung project với shopaccvalorant cũng không ảnh hưởng web shop.
 
 ## Cách ghép tự động

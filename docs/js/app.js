@@ -87,7 +87,7 @@ $('read').onclick = async () => {
   const link = $('link').value.trim();
   const url = $('api-url').value.trim() || (isLocal ? '/api' : '');
   if (!/access_token=/.test(link)) return fail('Link chưa đúng. Cần copy cả đường link có chữ access_token trên thanh địa chỉ.');
-  if (!url) { $('api').open = true; return fail('Chưa có máy chủ đọc acc. Điền địa chỉ ở mục bên dưới, hoặc dùng tab Dán JSON / tên.'); }
+  if (!url) { $('api').open = true; return fail('Trang này chưa nối máy chủ đọc acc nên chưa đọc được link Riot. Điền địa chỉ ở mục Máy chủ đọc acc phía trên, hoặc chạy npm start trên máy shop rồi mở http://127.0.0.1:4700.'); }
   if (!/^(https:\/\/|\/api$|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(url)) return fail('Địa chỉ máy chủ phải bắt đầu bằng https://');
   $('read').disabled = true; $('read').textContent = 'Đang đọc…'; fail('');
   try {

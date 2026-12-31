@@ -3,4 +3,4 @@ import { handle } from './core.js';
 
 // deno-lint-ignore no-explicit-any
 const D = (globalThis as any).Deno;
-D.serve((req: Request) => handle(req, { SHOP_KEY: D.env.get('SHOP_KEY'), ALLOWED_ORIGINS: D.env.get('ALLOWED_ORIGINS') }));
+D.serve((req: Request) => handle(req, { SHOP_KEY: D.env.get('CHECKSKIN_KEY'), ALLOWED_ORIGINS: D.env.get('CHECKSKIN_ORIGINS') }));

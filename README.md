@@ -20,14 +20,13 @@ Mở http://127.0.0.1:4700. Cần Node 20 trở lên.
 
 **B. Supabase** (để dùng trên GitHub Pages)
 ```bash
-supabase secrets set SHOP_KEY="<khoá dài tự đặt>" ALLOWED_ORIGINS="https://<tên>.github.io" --project-ref <ref>
-supabase functions deploy checkskin --project-ref <ref>
+npx supabase login
+npx supabase secrets set CHECKSKIN_KEY="<khoá dài tự đặt>" CHECKSKIN_ORIGINS="https://<tên>.github.io" --project-ref <ref>
+npx supabase functions deploy checkskin --use-api --project-ref <ref>
 ```
-`ALLOWED_ORIGINS` không có `/` cuối và không kèm tên repo. Sau đó mở trang › *Máy chủ đọc acc*, điền
+`CHECKSKIN_ORIGINS` không có `/` cuối và không kèm tên repo. Sau đó mở trang › *Máy chủ đọc acc*, điền
 `https://<ref>.supabase.co/functions/v1/checkskin` và khoá vừa đặt. Khoá lưu trong trình duyệt, đừng đưa vào mã nguồn.
-
-Secrets dùng chung cho cả project Supabase. Nếu cài vào project của shopaccvalorant thì `ALLOWED_ORIGINS` đã có sẵn:
-phải **thêm** tên miền mới vào danh sách cũ, ghi đè là web shop mất quyền gọi máy chủ.
+Hai secret này có tên riêng nên cài chung project với shopaccvalorant cũng không ảnh hưởng web shop.
 
 ## Cách ghép tự động
 - Ô súng: skin nạp tiền đang trang bị; nếu không có thì skin hạng cao nhất acc có. Skin nạp tiền có viền tím, battlepass và mặc định thì không.

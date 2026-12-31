@@ -99,7 +99,7 @@ export async function handle(req, env) {
   if (!ok) return send(403, { error: 'Tên miền này không được phép gọi máy chủ.' });
   if (req.method === 'OPTIONS') return send(204);
   if (req.method !== 'POST') return send(405, { error: 'Sai phương thức.' });
-  if (!env.SHOP_KEY) return send(503, { error: 'Máy chủ chưa đặt SHOP_KEY.' });
+  if (!env.SHOP_KEY) return send(503, { error: 'Máy chủ chưa đặt CHECKSKIN_KEY.' });
   if (!(await sameKey(req.headers.get('x-shop-key') || '', env.SHOP_KEY))) return send(401, { error: 'Sai khoá của shop.' });
   try {
     const raw = await req.text();

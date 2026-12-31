@@ -9,7 +9,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;700&family=Electrolize&family=Fira+Sans:wght@900&family=Noto+Sans&display=swap">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -83,6 +83,7 @@
       <h2>Cách ghép</h2>
       <label class="check"><input type="checkbox" id="o-fill"> Thay ô súng mặc định bằng skin dư cùng cột</label>
       <label class="check"><input type="checkbox" id="o-strips"> Hiện dải skin dư</label>
+      <label>Chỗ đặt dải skin<select id="o-where"><option value="auto">Tự động (kho lớn thì đặt dưới khung)</option><option value="float">Nổi trên khung như ảnh mẫu</option><option value="below">Luôn đặt dưới khung</option></select></label>
       <label class="check"><input type="checkbox" id="o-shown"> Dải gồm cả skin đang hiện (dấu ✓)</label>
       <label class="check"><input type="checkbox" id="o-bp"> Đưa skin battlepass vào dải</label>
     </section>
@@ -115,6 +116,6 @@
   <input id="pick-q" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên">
   <div class="pick-grid" id="pick-grid"></div>
 </dialog>
-<script type="module" src="js/app.js?v=6"></script>
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -73,8 +73,7 @@ async function currentTier(mmr) {
 function loadout(a, b) {
   const l = a?.Guns ? a : b;
   if (!l) return null;
-  const SPRAY = 'd5f120f8-ff8c-4aac-92ea-f2b5acbe9475';
-  const sprays = (a?.ActiveExpressions || []).filter((e) => String(e.TypeID).toLowerCase() === SPRAY).map((e) => e.AssetID);
+  const sprays = (a?.ActiveExpressions || []).map((e) => e.AssetID).filter(Boolean); // gồm cả spray lẫn Flex
   return {
     guns: (l.Guns || []).map((g) => ({ skin: g.SkinID, chroma: g.ChromaID, buddy: g.CharmID || null })),
     card: l.Identity?.PlayerCardID || null,

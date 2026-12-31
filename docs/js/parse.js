@@ -1,5 +1,5 @@
 // Chuyển mọi kiểu dữ liệu đầu vào (máy chủ đọc acc, JSON Explorant, JSON của web shop, danh sách tên) về một dạng chung.
-import { norm } from './data.js';
+import { norm } from './data.js?v=7';
 
 const lc = (s) => String(s ?? '').toLowerCase();
 const SHORT = { platinum: 'PLAT', diamond: 'DIA', ascendant: 'ASC', immortal: 'IMM', unranked: 'UNRANK', 'chưa xếp hạng': 'UNRANK' };
@@ -46,7 +46,10 @@ export function fromServer(D, r) {
     out.equipped[s.weapon] = { skin: s.id, chroma: Math.max(0, chroma), buddy: D.buddies.has(lc(g.buddy)) ? lc(g.buddy) : null };
   }
   out.card = D.cards.has(lc(r.loadout?.card)) ? lc(r.loadout.card) : null;
-  (r.loadout?.sprays || []).slice(0, 4).forEach((id, i) => { if (D.sprays.has(lc(id))) out.sprays[i] = lc(id); });
+  (r.loadout?.sprays || []).slice(0, 4).forEach((id, i) => {
+    const s = D.sprays.has(lc(id)) ? lc(id) : D.sprayByLevel.get(lc(id));
+    if (s) out.sprays[i] = s; else if (id && D.sprays.size) out.missing.push(`cảm xúc ${id}`);
+  });
   out.level = num(r.level); out.vp = num(r.vp); out.rp = num(r.rp);
   out.rank = r.tier == null ? '' : rankFromTier(r.tier);
   return out;

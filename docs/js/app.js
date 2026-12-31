@@ -1,7 +1,7 @@
-import { loadData, norm, sortSkins } from './data.js';
-import { RANKS, fromServer, fromText } from './parse.js';
-import { SLOTS, W, H, clampStrip, compose } from './layout.js';
-import { FONTS, draw, money, prepare } from './render.js';
+import { loadData, norm, sortSkins } from './data.js?v=7';
+import { RANKS, fromServer, fromText } from './parse.js?v=7';
+import { SLOTS, W, H, clampStrip, compose } from './layout.js?v=7';
+import { FONTS, draw, money, prepare } from './render.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
@@ -14,7 +14,7 @@ const API_URL = 'https://pobcexjxxieqhljqbhpc.supabase.co/functions/v1/checkskin
 const SHOP = { brand: 'VIỆT HÀO\nVALORANT', promo: 'THAM GIA BOX ZALO\nĐỂ NHẬN THÊM ƯU ĐÃI\nSĂN ACC GIÁ RẺ', qr: 'https://zaloapp.com/qr/g/vbichxbptalumqczniyr?src=qr', zalo: '0379 748 152', fb: 'ShopAccVietHao', bank: 'MB BANK', bankNo: '323 1611 2003', scam: 'viet-hao/', logo: '' };
 const MAILS = ['DEAD MAIL\nBẢO HÀNH', 'DROP MAIL\nTHƯ BACK', 'DROP MAIL\nTHƯ WELCOME'];
 const emptyAcc = () => ({ code: '', price: 0, rank: '', level: null, vp: null, rp: null, owned: [], equipped: {}, card: null, sprays: [null, null, null, null], slots: {}, stripPos: {}, hideStrip: {}, missing: [] });
-const defaults = () => ({ ...emptyAcc(), sale: 50, mail: MAILS[0], opts: { fill: true, strips: true, shown: true, bp: false } });
+const defaults = () => ({ ...emptyAcc(), sale: 50, mail: MAILS[0], opts: { fill: true, strips: true, shown: true, bp: false, where: 'auto' } });
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(`checkskin.${k}`)) || {}; } catch { return {}; } },
@@ -52,6 +52,8 @@ function panel() {
   $('mailbox').hidden = $('mailsel').value !== 'x';
   $('oldprice').textContent = st.price && st.sale > 0 ? `Giá gạch ngang: ${money(Math.round(st.price / (1 - st.sale / 100) / 1000) * 1000)}` : '';
   for (const k of ['fill', 'strips', 'shown', 'bp']) $(`o-${k}`).checked = st.opts[k];
+  $('o-where').value = st.opts.where;
+  [...$('scale').options].forEach((o) => { o.textContent = `${W * o.value} × ${comp.H * o.value}`; });
   $('count').textContent = comp.owned.length ? `(${comp.owned.length})` : '';
 
   $('missing').hidden = !st.missing.length;
@@ -132,6 +134,7 @@ for (const k of ['level', 'vp', 'rp']) $(k).oninput = (e) => { st[k] = e.target.
 $('mailsel').onchange = (e) => { st.mailCustom = e.target.value === 'x'; if (!st.mailCustom) st.mail = MAILS[e.target.value]; render(); };
 $('mail').oninput = (e) => { st.mail = e.target.value; render(); };
 for (const k of ['fill', 'strips', 'shown', 'bp']) $(`o-${k}`).onchange = (e) => { st.opts[k] = e.target.checked; render(); };
+$('o-where').onchange = (e) => { st.opts.where = e.target.value; render(); };
 $('relayout').onclick = () => { st.stripPos = {}; st.hideStrip = {}; render(); };
 
 const shopKeys = ['brand', 'promo', 'qr', 'zalo', 'fb', 'bank', 'bankNo', 'scam'];
@@ -221,9 +224,9 @@ $('add').onclick = () => D && openPicker({
 
 // ---------- Bấm / kéo trên ảnh ----------
 const cv = $('cv');
-const at = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * H) / r.height }; };
+const at = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * (comp?.H || H)) / r.height }; };
 const inside = (p, b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
-const stripAt = (p) => comp && [...comp.strips].reverse().find((s) => inside(p, s));
+const stripAt = (p) => comp && !comp.below && [...comp.strips].reverse().find((s) => inside(p, s));
 function target(p) {
   const c = comp?.cells.find((x) => inside(p, x.slot));
   if (c) return () => pickSlot(c.slot);

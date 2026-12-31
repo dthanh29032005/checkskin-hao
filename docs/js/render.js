@@ -1,6 +1,6 @@
 // Vẽ khung quảng cáo 1872×1061 lên canvas. Toạ độ, màu đo từ ảnh đang làm tay.
 import qrcode from '../vendor/qrcode.mjs';
-import { W, H, HEADINGS } from './layout.js';
+import { W, HEADINGS } from './layout.js?v=7';
 
 const PURPLE = '#4e3e97', GLOW = '#8a45bd', INK = '#26318f';
 const F = { head: '"Fira Sans"', price: 'Electrolize', title: 'Anton', label: '"Noto Sans"' };
@@ -81,7 +81,7 @@ function text(g, s, x, y, { font, size, weight = 400, max = 9999, color = '#fff'
 }
 
 // ---------- Từng phần ----------
-function background(g) {
+function background(g, H) {
   const bg = g.createLinearGradient(0, 110, 0, H);
   bg.addColorStop(0, '#1c212d'); bg.addColorStop(0.55, '#1f2532'); bg.addColorStop(1, '#1e2f43');
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -253,7 +253,7 @@ function promo(g, st) {
 
 export const money = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
 
-function header(g, st, get) {
+function header(g, st, get, H) {
   g.fillStyle = PURPLE;
   g.fillRect(0, 0, W, 117); g.fillRect(0, 0, 20, H); g.fillRect(W - 20, 0, 20, H); g.fillRect(0, H - 10, W, 10);
 
@@ -323,6 +323,7 @@ function header(g, st, get) {
 }
 
 function footer(g, st, get) {
+  const H = 1061; // toạ độ gốc, draw() dời xuống khi ảnh cao hơn
   g.fillStyle = PURPLE;
   g.beginPath(); g.moveTo(363, H); g.quadraticCurveTo(372, 1005, 422, 1005); g.lineTo(1452, 1005); g.quadraticCurveTo(1500, 1005, 1509, H); g.fill();
   const item = (x, a, b) => {
@@ -352,11 +353,12 @@ function footer(g, st, get) {
 }
 
 export function draw(canvas, D, st, comp, images, scale = 1) {
+  const H = comp.H;
   canvas.width = W * scale; canvas.height = H * scale;
   const g = canvas.getContext('2d');
   g.scale(scale, scale); g.imageSmoothingQuality = 'high';
   const get = (src, trim) => (src ? images.get((trim ? 't:' : '') + src) : null);
-  background(g);
+  background(g, H);
   for (const [t, x, y] of HEADINGS) text(g, t, x, y, { font: F.title, size: 24, color: '#ece8e1' });
   // ô thường vẽ trước để viền tím không bị ô bên cạnh đè
   for (const c of comp.cells) if (!c.frame) cell(g, c, get, D);
@@ -365,7 +367,12 @@ export function draw(canvas, D, st, comp, images, scale = 1) {
   wheel(g, st, get, D);
   promo(g, st);
   qrBox(g, st);
-  header(g, st, get);
-  footer(g, st, get);
+  header(g, st, get, H);
+  g.save(); g.translate(0, H - 1061); footer(g, st, get); g.restore();
+  if (comp.below) {
+    text(g, 'KHO SKIN', W / 2, 1012, { font: F.title, size: 30, color: '#ece8e1' });
+    g.strokeStyle = 'rgba(138,69,189,.8)'; g.lineWidth = 2; line(g, 56, 1012, W / 2 - 90, 1012); line(g, W / 2 + 90, 1012, W - 56, 1012);
+    for (const s of comp.strips) text(g, `${s.weapon === 'Melee' ? 'CẬN CHIẾN' : s.weapon.toUpperCase()} (${s.items.length})`, s.x + s.w / 2, s.y - 15, { font: F.title, size: 18, color: '#cfd3e6', max: Math.max(s.w + 20, 90) });
+  }
   for (const s of comp.strips) strip(g, s, get);
 }

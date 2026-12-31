@@ -21,8 +21,8 @@ async function get(path) {
 
 export async function loadData() {
   const optional = (p) => get(p).catch(() => []);
-  const [weapons, vi, cards, sprays, buddies, contracts] = await Promise.all([
-    get('weapons'), optional('weapons?language=vi-VN'), optional('playercards'), optional('sprays'), optional('buddies'), optional('contracts'),
+  const [weapons, vi, cards, sprays, buddies, contracts, flex] = await Promise.all([
+    get('weapons'), optional('weapons?language=vi-VN'), optional('playercards'), optional('sprays'), optional('buddies'), optional('contracts'), optional('flex'),
   ]);
   const viName = new Map();
   for (const w of vi) for (const s of w.skins) viName.set(s.uuid, s.displayName);
@@ -36,7 +36,7 @@ export async function loadData() {
   }
 
   const D = { skins: new Map(), byAny: new Map(), byName: new Map(), byWeapon: new Map(), weapons: new Map(), weaponById: new Map(),
-    cards: new Map(), sprays: new Map(), buddies: new Map(), buddyByLevel: new Map() };
+    cards: new Map(), sprays: new Map(), sprayByLevel: new Map(), buddies: new Map(), buddyByLevel: new Map() };
 
   for (const w of weapons) {
     const weapon = /melee/i.test(w.category || '') ? 'Melee' : w.displayName;
@@ -69,6 +69,8 @@ export async function loadData() {
     D.weaponById.set(lc(w.uuid), weapon);
   }
   for (const c of cards) D.cards.set(lc(c.uuid), { id: lc(c.uuid), name: c.displayName, icon: c.displayIcon, image: c.largeArt });
+  for (const s of sprays) for (const l of s.levels || []) D.sprayByLevel.set(lc(l.uuid), lc(s.uuid));
+  for (const f of flex) D.sprays.set(lc(f.uuid), { id: lc(f.uuid), name: f.displayName, icon: f.displayIcon, image: f.displayIcon });
   for (const s of sprays) if (!s.isNullSpray) D.sprays.set(lc(s.uuid), { id: lc(s.uuid), name: s.displayName, icon: s.displayIcon, image: s.fullTransparentIcon || s.displayIcon });
   for (const b of buddies) {
     const e = { id: lc(b.uuid), name: b.displayName, icon: b.displayIcon, image: b.displayIcon };

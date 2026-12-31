@@ -111,7 +111,9 @@ for (const t of ['link', 'paste']) {
   tab.onkeydown = (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { $(`t-${other}`).click(); $(`t-${other}`).focus(); } };
 }
 $('login').href = LOGIN;
-$('login').addEventListener('click', () => { $('opened').hidden = false; });
+const opened = (t) => { $('opened').textContent = t; $('opened').hidden = false; };
+$('logout').onclick = () => opened('Đang đăng xuất ở tab Riot. Trang đó tải xong thì quay lại đây bấm Đăng nhập Riot.');
+$('login').onclick = () => opened('Trang đăng nhập đã mở ở tab Riot. Đăng nhập xong, tab đó sẽ trống hoặc báo lỗi localhost, như vậy là đúng: copy cả đường link trên thanh địa chỉ của tab đó rồi dán vào ô dưới.');
 const api = store.get('api');
 $('api-url').value = api.url || (isLocal ? '' : API_URL); $('api-key').value = api.key || '';
 $('api').open = !isLocal && !$('api-key').value; // chưa có khoá thì mở sẵn để thấy ô cần nhập
